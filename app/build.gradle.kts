@@ -16,7 +16,7 @@ android {
         applicationId = "io.github.adiker.hyperoshomefix"
         minSdk = 35
         targetSdk = 36
-        versionCode = 5
+        versionCode = 6
         versionName = "0.1.0"
     }
 

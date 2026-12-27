@@ -37,6 +37,8 @@
     "Lcom/miui/home/launcher/BaseLauncher;->onBackPressed()V",
     "Lcom/miui/home/launcher/BaseLauncher;->onStateTransitionStart(Lcom/miui/home/state/api/ILauncherState;)V",
     "Lcom/miui/home/recents/NavStubView;->commonAnimStartAppToHome(Lcom/miui/home/launcher/BaseLauncher;)V",
-    "Lcom/miui/home/recents/NavStubView;->isCloseToElement()Z"
+    "Lcom/miui/home/recents/NavStubView;->isCloseToElement()Z",
+    "Lcom/miui/home/launcher/anim/DynamicIslandAnimInterruptHelper;->INSTANCE:Lcom/miui/home/launcher/anim/DynamicIslandAnimInterruptHelper;",
+    "Lcom/miui/home/launcher/anim/DynamicIslandAnimInterruptHelper;->isBackToDynamicIslandAnimInterrupted()Z"
   ]
 }

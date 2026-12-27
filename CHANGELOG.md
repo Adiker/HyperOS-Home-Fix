@@ -2,6 +2,11 @@
 
 ## 0.1.0 — unreleased
 
+### Experimental build 6
+
+- Apply the HOME correction after a completed return to Dynamic Island. Ignore interrupted returns and Quick Switch.
+- Add regression tests for target selection and interruption in both callback orders. Device verification is pending.
+
 ### Experimental build 5 — 2026-10-12
 
 - Keep a successfully completed HOME gesture pending until the launcher gains focus; inherit the original gesture deadline and preserve all cancellation guards.

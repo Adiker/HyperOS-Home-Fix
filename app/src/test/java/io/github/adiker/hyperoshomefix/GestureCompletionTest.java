@@ -4,33 +4,48 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class GestureCompletionTest {
-    @Test public void requiresBothNativeCompletions() {
-        GestureCompletion state = new GestureCompletion();
-        state.surfaceEnded = true;
-        assertFalse(state.takeCompleted());
-        state.animationEnded = true;
-        assertTrue(state.takeCompleted());
-        assertFalse(state.takeCompleted());
+    @Test public void islandRequiresModernListenerAndExcludesQuickSwitch() {
+        assertTrue(GestureCompletion.eligible(true, false, true));
+        assertFalse(GestureCompletion.eligible(false, false, true));
+        for (boolean modern : new boolean[]{true, false}) {
+            assertTrue(GestureCompletion.eligible(modern, false, false));
+            assertFalse(GestureCompletion.eligible(modern, true, false));
+            assertFalse(GestureCompletion.eligible(modern, true, true));
+        }
     }
-    @Test public void oppositeCompletionOrderIsSupported() {
-        GestureCompletion state = new GestureCompletion();
-        state.animationEnded = true;
-        assertFalse(state.takeCompleted());
-        state.surfaceEnded = true;
-        assertTrue(state.takeCompleted());
+
+    @Test public void needsBothCallbacksInEitherOrderAndDeliversOnce() {
+        for (boolean surfaceFirst : new boolean[]{true, false}) {
+            GestureCompletion state = new GestureCompletion();
+            assertFalse(state.finish(surfaceFirst, false));
+            assertFalse(state.finish(surfaceFirst, false));
+            assertTrue(state.finish(!surfaceFirst, false));
+            assertFalse(state.finish(surfaceFirst, false));
+        }
     }
+
+    @Test public void islandInterruptionAtEitherCallbackIsPermanent() {
+        for (boolean surfaceFirst : new boolean[]{true, false}) {
+            for (boolean interruptFirst : new boolean[]{true, false}) {
+                GestureCompletion state = new GestureCompletion();
+                assertFalse(state.finish(surfaceFirst, interruptFirst));
+                assertFalse(state.finish(!surfaceFirst, !interruptFirst));
+                assertFalse(state.finish(surfaceFirst, false));
+            }
+        }
+    }
+
     @Test public void cancellationCallingBothNativeCallbacksCannotTriggerHome() {
         GestureCompletion state = new GestureCompletion();
-        state.cancelled = true;
-        state.animationEnded = true;
-        state.surfaceEnded = true;
-        assertFalse(state.takeCompleted());
+        state.cancel();
+        assertFalse(state.finish(false, false));
+        assertFalse(state.finish(true, false));
     }
+
     @Test public void activityInvalidationBetweenCallbacksCannotReviveHome() {
         GestureCompletion state = new GestureCompletion();
-        state.animationEnded = true;
+        assertFalse(state.finish(false, false));
         state.cancel();
-        state.surfaceEnded = true;
-        assertFalse(state.takeCompleted());
+        assertFalse(state.finish(true, false));
     }
 }

@@ -20,6 +20,8 @@ Record exact firmware build, launcher version/hash, Android SDK, device codename
 | HOME on every desktop page, including a non-first configured default | Configured default page appears | Partial: one adjacent page passed; all pages/changed default pending |
 | HOME with folder, shortcut menu, search menu, edit mode or widget overlay | Native cleanup and default page; no crash | Pending |
 | HOME from another app launched from drawer/folder/other page | Native HyperOS app-to-home animation completes, then default page | Partial: one drawer-launched app passed; folder/other page and visual-quality comparison pending |
+| HOME from a drawer-launched app with a live Dynamic Island activity | App shrinks into the island, drawer closes and default page appears. Island remains usable | Pending build 6 |
+| Reopen the app during the return to Dynamic Island | No delayed drawer or page reset after the interrupted gesture | Pending build 6 |
 | Three-button navigation and full-screen gestures | Same intended HOME result | Pending |
 | Rapid/repeated HOME, animation scale 0/0.5/1/2, interrupted animation | No recursion, stale correction, flash or crash | Pending |
 | Back from app/drawer/folder; predictive Back | Native behavior unchanged | Partial: injected Back from one app returned to drawer; gesture/predictive Back and folder pending |

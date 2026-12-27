@@ -246,8 +246,8 @@ public final class HomeFixModule implements IXposedHookLoadPackage {
                 });
             }
         });
-        hook(api.modernEnd, after(p -> modernEnd(p.thisObject, false)));
-        hook(api.modernSurfaceEnd, after(p -> modernEnd(p.thisObject, true)));
+        hook(api.modernEnd, after(p -> modernEnd(p, false)));
+        hook(api.modernSurfaceEnd, after(p -> modernEnd(p, true)));
         for (Method finish : new Method[]{api.animationEnd, api.enterComplete}) {
             hook(finish, after(p -> {
                 Activity a = (Activity) p.thisObject;
@@ -287,13 +287,13 @@ public final class HomeFixModule implements IXposedHookLoadPackage {
             deadline = timestamp + HomeRequest.MAX_AGE_MS;
         }
     }
-    private void modernEnd(Object listener, boolean surface) throws Throwable {
+    private void modernEnd(Event event, boolean surface) throws Throwable {
+        Object listener = event.thisObject;
         ModernGesture gesture = modernGestures.get(listener);
         if (gesture == null) return;
         GestureCompletion completion = gesture.state;
         if (now() >= gesture.deadline) { modernGestures.remove(listener); return; }
-        if (surface) completion.surfaceEnded = true; else completion.animationEnded = true;
-        if (!completion.takeCompleted()) return;
+        if (!completion.finish(surface, event.islandInterrupted)) return;
         Object nav = api.listenerNav.get(listener);
         Activity a = (Activity) api.navLauncher.get(nav);
         if (a == null || a != gesture.owner.get()) return;
@@ -311,17 +311,24 @@ public final class HomeFixModule implements IXposedHookLoadPackage {
         final long epoch = cancellations.snapshot();
         final long timestamp = now();
         final boolean gestureEligible;
+        final boolean islandInterrupted;
         Event(XC_MethodHook.MethodHookParam param) throws ReflectiveOperationException {
             thisObject = param.thisObject;
             args = param.args.clone();
             // Capture mutable native navigation classification at the event, before marshalling.
             if (param.method.equals(api.gestureStart)) {
-                gestureEligible = !(boolean) api.quickSwitch.invoke(thisObject)
-                        && !(boolean) api.closeElement.invoke(thisObject);
+                // This earlier callback has no per-listener cancellation signal for the island.
+                gestureEligible = GestureCompletion.eligible(false,
+                        (boolean) api.quickSwitch.invoke(thisObject), (boolean) api.closeElement.invoke(thisObject));
             } else if (param.method.equals(api.modernStart)) {
-                gestureEligible = !api.closeToElement.getBoolean(thisObject)
-                        && !(boolean) api.quickSwitch.invoke(api.listenerNav.get(thisObject));
+                gestureEligible = GestureCompletion.eligible(true,
+                        (boolean) api.quickSwitch.invoke(api.listenerNav.get(thisObject)),
+                        api.closeToElement.getBoolean(thisObject));
             } else gestureEligible = false;
+            // The helper checks a pending Handler callback. Sample before posting to the main thread.
+            islandInterrupted = (param.method.equals(api.modernEnd) || param.method.equals(api.modernSurfaceEnd))
+                    && api.closeToElement.getBoolean(thisObject)
+                    && (boolean) api.islandInterrupted.invoke(api.islandHelper.get(null));
         }
     }
     private interface Callback { void run(Event param) throws Throwable; }
@@ -496,7 +503,8 @@ public final class HomeFixModule implements IXposedHookLoadPackage {
                 transitionComplete, transitionStart, windowFocus, pause, destroy, back, gestureStart;
         final Class<?> base;
         final Method modernStart, modernCancel, modernEnd, modernSurfaceEnd, quickSwitch, closeElement;
-        final Field navLauncher, navAnimating, listenerNav, closeToElement;
+        final Field navLauncher, navAnimating, listenerNav, closeToElement, islandHelper;
+        final Method islandInterrupted;
         final Object normal, allApps;
         Api(ClassLoader loader) throws ReflectiveOperationException {
             base = loader.loadClass("com.miui.home.launcher.BaseLauncher");
@@ -526,6 +534,9 @@ public final class HomeFixModule implements IXposedHookLoadPackage {
             closeElement = method(nav, "isCloseToElement", boolean.class);
             listenerNav = field(listener, "this$0", nav);
             closeToElement = field(listener, "val$isCloseToElement", boolean.class);
+            Class<?> island = loader.loadClass("com.miui.home.launcher.anim.DynamicIslandAnimInterruptHelper");
+            islandHelper = field(island, "INSTANCE", island);
+            islandInterrupted = method(island, "isBackToDynamicIslandAnimInterrupted", boolean.class);
             modernStart = method(listener, "onAnimationStart", void.class, Object.class);
             modernCancel = method(listener, "onAnimationCancel", void.class, Object.class);
             modernEnd = method(listener, "onAnimationEnd", void.class, Object.class);

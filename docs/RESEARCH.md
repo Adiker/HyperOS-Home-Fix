@@ -6,7 +6,7 @@ Analysis date: 2026-10-11. The supplied APK was inspected statically with REA 6.
 
 Observed package: `com.mi.android.globallauncher`; version `RELEASE-7.50.06.2592-09011644`; version code `750062592`; APK SHA-256 `aba8d486b2116aba1e32143e5d2a2598460965bc5b1aba3db60714a432b11d23`. REA reported 7,011 classes and 4,356 resources. Its signature verification status was **not performed**; runtime compatibility uses the exact artifact hash, not a claim about Xiaomi's signing certificate.
 
-REA exposes parsed display signatures and reports exact DEX descriptors as unknown. Therefore `tools/verify_launcher.py` independently checks actual DEX class-data definitions and prototypes for all required methods/fields (34 declarations since build 4). Reflection also validates declaring class, parameters, return types and field types before any correction hook is installed. No signatures were selected from an older MIUI version.
+REA exposes parsed display signatures and reports exact DEX descriptors as unknown. Therefore `tools/verify_launcher.py` independently checks actual DEX class-data definitions and prototypes for all required methods/fields (36 declarations in build 6). Reflection also validates declaring class, parameters, return types and field types before any correction hook is installed. No signatures were selected from an older MIUI version.
 
 ## Static observations
 
